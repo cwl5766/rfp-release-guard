@@ -67,7 +67,7 @@ ol,.about ul{margin:6px 0 10px;padding-left:22px}
 <body>
 <header>
   <h1>RFP Release Guard</h1>
-  <p>Pre release vendor check and RFP form preparation for purchases under the threshold. All vendors and data on this page are synthetic.</p>
+  <p>Pre release vendor check and RFP form preparation for purchases under the threshold. All vendors and data on this page are synthetic, and a release here is simulated: nothing is sent to anyone.</p>
 </header>
 <nav id="nav" aria-label="Sections">
   <button data-t="req" class="on" aria-current="page">1. Requisition</button>
@@ -87,7 +87,7 @@ ol,.about ul{margin:6px 0 10px;padding-left:22px}
     <h2 tabindex="-1">Quick demo scenarios</h2>
     <p class="small">Optional. One click fills the requisition and the vendor ticks, clears the release history, and takes you to tab 3. You then press Check and Release yourself. You can also type everything by hand below.</p>
     <div class="row" id="scenarios" style="margin-top:0"></div>
-    <div class="row"><button class="btn sec" onclick="App.startOver()">Start over</button><span class="small">Restores the default requisition, unticks every vendor, refreshes the vendor data and clears the release history. Press it before each test case.</span></div>
+    <div class="row"><button class="btn sec" onclick="App.startOver()">Reset demo</button><span class="small">Returns the whole demonstration to its original state: default requisition and settings, fresh vendor data, kill switch off, no vendors ticked and an empty release history. The audit log is kept and records the reset. Press it before each test case.</span></div>
   </div>
   <div class="card">
     <h2>Requisition details</h2>
@@ -126,10 +126,10 @@ ol,.about ul{margin:6px 0 10px;padding-left:22px}
   <div id="scnote"></div>
   <div class="card">
     <h2 tabindex="-1">Check and release</h2>
-    <p class="small">Check shows every reason a vendor or the requisition fails. Release runs every check again on the vendor data as it is right now, so an overnight change cannot slip through.</p>
+    <p class="small">Check shows every reason a vendor or the requisition fails. Release (simulated: no RFP is transmitted anywhere) runs every check again on the vendor data as it is right now, so an overnight change cannot slip through.</p>
     <div class="row" style="margin-top:0">
       <button class="btn" onclick="App.runCheck()">Check</button>
-      <button class="btn sec" id="relbtn" onclick="App.release()" disabled>Release RFP</button>
+      <button class="btn sec" id="relbtn" onclick="App.release()" disabled>Release RFP (simulated)</button>
       <span class="small" id="relnote"></span>
     </div>
   </div>
@@ -148,29 +148,30 @@ ol,.about ul{margin:6px 0 10px;padding-left:22px}
     <p class="small">Every check, release attempt and settings change is recorded with the reasons. This is the Observe layer. <span id="lognote"></span></p>
     <div id="logsummary"></div>
     <table id="logtable" class="stack"></table>
-    <div class="row"><button class="btn sec" onclick="App.copyLog()">Copy log as text</button><button class="btn sec" onclick="App.clearLog()">Clear log</button><span class="small" id="logstats"></span><span class="small" id="logmsg"></span></div>
-    <p class="small">Clearing the log does not clear the release history, so it cannot be used to get around the order splitting check.</p>
+    <div class="row"><button class="btn sec" onclick="App.copyLog()">Copy log as text</button><button class="btn sec" onclick="App.clearLog()">Clear log (demo only)</button><span class="small" id="logstats"></span><span class="small" id="logmsg"></span></div>
+    <p class="small">Clearing the log does not clear the release history, so it cannot be used to get around the order splitting check. In a real deployment audit records could not be deleted by anyone using the application. The clear and reset buttons exist only so the demonstration can be repeated.</p>
   </div>
 </section>
 
 <section id="set">
   <div class="card">
-    <h2 tabindex="-1">Settings (owner: procurement process owner)</h2>
-    <p class="small">These are the numbers that change what the system allows. Every change is written to the audit log. In a real deployment only the owner could edit them. Here any viewer can try them.</p>
+    <h2 tabindex="-1">Settings (demonstration controls)</h2>
+    <div class="banner warn" style="margin:0 0 10px">Demonstration controls only. This prototype has no login and no roles, so any visitor can change these values. In a real deployment only the procurement process owner could, after signing in. Some limits cannot be crossed even here, and every change is written to the audit log.</div>
+    <p class="small">These are the numbers that change what the system allows.</p>
     <div class="grid" id="setfields">
-      <div><label for="s_thr">Value threshold (USD, must be below)</label><input id="s_thr" type="number"></div>
-      <div><label for="s_cyber">Minimum cyber rating (0 to 100)</label><input id="s_cyber" type="number"></div>
-      <div><label for="s_min">Minimum eligible vendors (3 or more)</label><input id="s_min" type="number"></div>
+      <div><label for="s_thr">Value threshold (USD, must be below; 25,000 at most)</label><input id="s_thr" type="number" max="25000"></div>
+      <div><label for="s_cyber">Minimum cyber rating (60 to 100)</label><input id="s_cyber" type="number"></div>
+      <div><label for="s_min">Minimum eligible vendors (3 to 20)</label><input id="s_min" type="number"></div>
       <div><label for="s_lead">Minimum days until need date</label><input id="s_lead" type="number"></div>
-      <div><label for="s_stale">Data stale after (hours)</label><input id="s_stale" type="number"></div>
+      <div><label for="s_stale">Data stale after (hours, 24 at most)</label><input id="s_stale" type="number"></div>
       <div><label for="s_slimit">Order splitting limit (USD, combined)</label><input id="s_slimit" type="number"></div>
       <div><label for="s_sdays">Order splitting window (days, 30 to 365)</label><input id="s_sdays" type="number"></div>
     </div>
-    <div class="row"><button class="btn" onclick="App.saveSettings()">Save settings</button><button class="btn sec" onclick="App.defaultSettings()">Restore defaults</button></div>
+    <div class="row"><button class="btn" onclick="App.saveSettings()">Save settings</button><button class="btn sec" onclick="App.defaultSettings()">Restore default settings</button></div>
     <div id="setmsg" style="margin-top:12px"></div>
   </div>
   <div class="card">
-    <h2>Kill switch</h2>
+    <h2>Kill switch (demonstration control)</h2>
     <p class="small">Turns off all releases immediately. Checks still work so people can see why. Turning it back on is one click.</p>
     <label class="chk" for="s_off"><input type="checkbox" id="s_off" onchange="App.toggleOff()"> Releases disabled</label>
   </div>
@@ -179,7 +180,7 @@ ol,.about ul{margin:6px 0 10px;padding-left:22px}
 <section id="tst">
   <div class="card">
     <h2 tabindex="-1">Test suite</h2>
-    <p class="small">The same cases, with the same names, as Part 7 of the paper, followed by checks on the boundaries and the guards. Each one runs the same rule code the app uses, with fixed data and a fixed date of December 1, 2026. The outcome column shows what the code returned. Running the tests does not touch your log, settings or release history.</p>
+    <p class="small">The five primary cases (TC1 to TC5) as described in Part 7 of the paper, followed by supplemental cases, boundaries, guards and regression checks. Each one runs the same rule code the app uses, with fixed data and a fixed date of December 1, 2026. The outcome column shows what the code returned. Running the tests does not touch your log, settings or release history.</p>
     <div class="row" style="margin-top:0"><button class="btn" onclick="App.runTests()">Run all tests</button><b id="tsum" role="status"></b></div>
     <table id="ttable" class="stack" style="margin-top:10px"></table>
   </div>
@@ -188,28 +189,31 @@ ol,.about ul{margin:6px 0 10px;padding-left:22px}
 <section id="abt">
   <div class="card about">
     <h2 tabindex="-1">About this app</h2>
-    <p>A prototype for a class assignment (BUAN 6385, Robotic Process Automation). Before a buyer sends a request for proposal for a purchase under $25,000, it checks the requisition and every candidate vendor against fixed rules. If anything fails it refuses to release and says why. If everything passes, a person presses Release and the form is filled in and logged. Nothing is really sent to anyone.</p>
+    <p>A prototype for a class assignment (BUAN 6385, Robotic Process Automation). Before a buyer sends a request for proposal for a purchase under $25,000, it checks the requisition and every candidate vendor against fixed rules. If anything fails it refuses to release and says why. If everything passes, a person presses Release and the form is filled in and logged. The release is simulated: nothing is transmitted to any vendor.</p>
     <p><b>All vendors, people, scores and orders are synthetic.</b> There is no AI model and the page makes no network calls.</p>
-    <h3>How to run the test cases by hand</h3>
-    <p>Press <b>Start over</b> on tab 1 before each case. Keep the default requisition unless the case says otherwise.</p>
+    <h3>How to run the five primary test cases by hand</h3>
+    <p>Press <b>Reset demo</b> on tab 1 before each case. It restores the default settings, vendor data and requisition, turns the kill switch off, unticks every vendor and empties the release history. Keep the default requisition unless the case says otherwise. Vendors are ticked on tab 2, and Check and Release RFP (simulated) are on tab 3.</p>
     <ol>
-      <li><b>Clean path.</b> Tick Alder, Brightline and Cobalt. Check, then Release. You get a form for three vendors.</li>
-      <li><b>Bad vendors excluded.</b> Tick Alder, Brightline, Cobalt, Delta and Foxhill. Check, then Release. Delta and Foxhill are left out, each with a reason.</li>
-      <li><b>Too few vendors.</b> Tick Alder, Brightline and Delta. Check. Blocked, because at least three are required.</li>
-      <li><b>Value limit.</b> Set the value to 25000 and tick Alder, Brightline and Cobalt. Check. Blocked, use the full procurement process.</li>
-      <li><b>Bad inputs.</b> Set NAICS to 12ab, a past need date and terms to Select one. Tick Alder, Brightline and Cobalt. Check. Three separate errors. Then try the SPEC terms package, which is always sent to a human.</li>
+      <li><b>TC1 End to end.</b> Tick Alder, Brightline and Cobalt. Check, then Release. A form listing the three vendors appears and the log shows a check and a simulated release.</li>
+      <li><b>TC2 Vendor filtering and the minimum count.</b> (a) Tick Alder, Brightline, Cobalt, Delta and Foxhill. Check, then Release. Delta (red) and Foxhill (no Exostar profile) are left out with reasons, and the form lists three. Reset demo. (b) Tick Alder, Brightline and Delta. Check. Blocked, because at least three eligible vendors are required.</li>
+      <li><b>TC3 Requisition validation, special terms and the threshold.</b> Tick Alder, Brightline and Cobalt for each part, and Reset demo between parts. (a) Value 25000: blocked, use the full procurement process. (b) NAICS 12ab, a past need date and terms set to Select one: three separate errors. (c) Terms set to SPEC: blocked and referred to a human buyer.</li>
+      <li><b>TC4 Revalidation at release.</b> Tick Alder, Brightline and Cobalt. Check (it passes). On tab 2 press Simulate: vendor turns red overnight. Back on tab 3 press Release. Blocked by the re check, and the log records it.</li>
+      <li><b>TC5 Order splitting.</b> Set the value to 9000 and tick Alder, Brightline and Cobalt. Check, then Release. Check, then Release again. Both succeed. Press Check a third time. It is blocked because three orders together reach $27,000, and the message names the totals.</li>
     </ol>
-    <p>Extra cases:</p>
+    <p>Supplemental cases:</p>
     <ul>
-      <li><b>Red before release.</b> Tick Alder, Brightline and Cobalt. Check, press Simulate on tab 2, then Release. Blocked by the re check.</li>
-      <li><b>Kill switch.</b> Tick the same three. Check, tick the kill switch on tab 5, then Release. Blocked. Untick it when you finish.</li>
-      <li><b>Order splitting.</b> Set the value to 9000 and tick the same three. Check and Release twice. The third Check is blocked because three orders together reach $27,000.</li>
+      <li><b>Kill switch.</b> Tick the same three vendors. Check, tick the kill switch on tab 5, then Release. Blocked. Press Reset demo when you finish.</li>
+      <li><b>Unsafe settings.</b> On tab 5 try a value threshold of 30000, a minimum cyber rating of 0, or data stale after 100 hours. Each is rejected with a reason and nothing is saved.</li>
     </ul>
+    <p>The Test suite tab (6) runs all of these by name, plus boundary and guard checks, in one click.</p>
     <h3>What it does not protect against</h3>
     <ul>
       <li>The rules run in your browser. Enabling a disabled button does not get around them, but someone who rewrites the page code or clears the browser storage could. A real deployment would run the same release function on a server.</li>
       <li>The requester is picked from a list. A real deployment would take it from the login, so nobody could pick another name.</li>
-      <li>Start over clears the release history so the demo can be repeated. A real deployment would not have that button.</li>
+      <li>Reset demo and Clear log exist so the demonstration can be repeated. A real deployment would not let anyone delete audit records or the release history.</li>
+      <li>There is no login and there are no roles, so any visitor can change the settings and the kill switch. These are demonstration controls. A real deployment would need authentication and access control.</li>
+      <li>The rules check information against programmed rules. They cannot tell whether the vendor data, the part number or the quantity is actually true.</li>
+      <li>Order splitting detection flags a pattern for a person to review. It does not prove intent, and it can flag legitimate repeat purchases.</li>
     </ul>
   </div>
 </section>
@@ -223,6 +227,9 @@ var Core = (function(){
   var DAY = 86400000;
   var VALID_NAICS = Object.freeze(["332722","332710","332813","334419","423840","423710","336413","332999","335931","339999"]);
   var DEFAULTS = Object.freeze({threshold:25000, minCyber:70, minVendors:3, minLeadDays:7, staleHours:24, splitLimit:25000, splitDays:30});
+  /* Hard limits that settings may not cross. The $25,000 ceiling is the scope of the whole process. The cyber floor, the 24 hour
+     ceiling on data age and the 20 vendor ceiling are prototype placeholders that the process owner would confirm. */
+  var LIMITS = Object.freeze({maxThreshold:25000, minCyberFloor:60, maxStaleHours:24, maxMinVendors:20, maxLeadDays:365, clockSkewMinutes:5});
   var TERMS = ["STD-A","STD-B","SPEC"];
   var REQUESTERS = Object.freeze(["K. Morgan","D. Patel","S. Nguyen"]);
 
@@ -279,11 +286,11 @@ var Core = (function(){
     function num(x){return typeof x==="number" && isFinite(x);}
     function whole(x){return num(x) && Math.floor(x)===x;}
     if(!c || typeof c!=="object") return ["Settings are missing."];
-    if(!(num(c.threshold) && c.threshold>0)) e.push("Value threshold must be a number above zero.");
-    if(!(num(c.minCyber) && c.minCyber>=0 && c.minCyber<=100)) e.push("Minimum cyber rating must be a number from 0 to 100.");
-    if(!(whole(c.minVendors) && c.minVendors>=3)) e.push("Minimum eligible vendors must be a whole number and cannot go below 3.");
-    if(!(whole(c.minLeadDays) && c.minLeadDays>=1)) e.push("Minimum days until need date must be a whole number above zero.");
-    if(!(num(c.staleHours) && c.staleHours>0)) e.push("Data stale after must be a number of hours above zero.");
+    if(!(num(c.threshold) && c.threshold>0 && c.threshold<=LIMITS.maxThreshold)) e.push("Value threshold must be above zero and cannot be higher than "+usd(LIMITS.maxThreshold)+", the limit of this process.");
+    if(!(num(c.minCyber) && c.minCyber>=LIMITS.minCyberFloor && c.minCyber<=100)) e.push("Minimum cyber rating must be a number from "+LIMITS.minCyberFloor+" to 100. A lower cutoff would let weak vendors through.");
+    if(!(whole(c.minVendors) && c.minVendors>=3 && c.minVendors<=LIMITS.maxMinVendors)) e.push("Minimum eligible vendors must be a whole number from 3 to "+LIMITS.maxMinVendors+".");
+    if(!(whole(c.minLeadDays) && c.minLeadDays>=1 && c.minLeadDays<=LIMITS.maxLeadDays)) e.push("Minimum days until need date must be a whole number from 1 to "+LIMITS.maxLeadDays+".");
+    if(!(num(c.staleHours) && c.staleHours>0 && c.staleHours<=LIMITS.maxStaleHours)) e.push("Data stale after must be above zero and cannot be more than "+LIMITS.maxStaleHours+" hours, because the vendor sources refresh daily.");
     if(!(num(c.splitLimit) && c.splitLimit>0)) e.push("Order splitting limit must be a number above zero.");
     else if(num(c.threshold) && c.splitLimit>c.threshold) e.push("Order splitting limit cannot be higher than the value threshold.");
     if(!(whole(c.splitDays) && c.splitDays>=30 && c.splitDays<=365)) e.push("Order splitting window must be a whole number of days from 30 to 365.");
@@ -312,11 +319,16 @@ var Core = (function(){
     var m = splitMatches(r,cfg,now,history);
     var prior = cents(m.reduce(function(s,x){return s+x.value;},0)), total = cents(prior+v);
     var shown = m.length ? usd(prior)+" earlier plus "+usd(v)+" now" : usd(v)+" now, nothing earlier";
+    /* Other requesters who released the same part number are not added in. They are only mentioned, so a person can look. */
+    var others = history.filter(function(x){
+      return key(x.requester)!==key(r.requester) && now-new Date(x.t) <= cfg.splitDays*DAY && key(r.part) && key(x.part)===key(r.part);
+    });
+    var note = others.length ? " Note: "+others.length+" release"+(others.length===1?"":"s")+" of this part number by another requester in the window "+(others.length===1?"is":"are")+" not added in, because the check follows one requester at a time." : "";
     if(m.length && total>=cfg.splitLimit)
-      return row(rule, shown, "Possible order splitting. "+r.requester+" already released "+m.length+" order"+(m.length===1?"":"s")+" worth "+usd(prior)+
+      return row(rule, shown, "Possible order splitting (a flag for a person to review, not proof of intent). "+r.requester+" already released "+m.length+" order"+(m.length===1?"":"s")+" worth "+usd(prior)+
         " for this part number or NAICS category in the last "+cfg.splitDays+" days. With this order the total is "+usd(total)+
-        ", which is not below the "+usd(cfg.splitLimit)+" limit. Use the full procurement process. (Demo only: to run another test case, press Start over on tab 1 to clear the release history.)");
-    return row(rule, shown, "", "The "+cfg.splitDays+" day total of "+usd(total)+" "+(total<cfg.splitLimit?"is below the "+usd(cfg.splitLimit)+" limit.":"comes from a single order, so it is not splitting."));
+        ", which is not below the "+usd(cfg.splitLimit)+" limit. Use the full procurement process. (Demo only: to run another test case, press Reset demo on tab 1 to clear the release history.)");
+    return row(rule, shown, "", "The "+cfg.splitDays+" day total of "+usd(total)+" "+(total<cfg.splitLimit?"is below the "+usd(cfg.splitLimit)+" limit.":"comes from a single order, so it is not splitting.")+note);
   }
 
   function checkRequisition(r, cfg, now, history){
@@ -347,11 +359,13 @@ var Core = (function(){
     var rows = [], err;
     err = v.diamond==="Red" ? "Diamond score is Red." : v.diamond!=="Green" && v.diamond!=="Yellow" ? "Diamond score is missing or unrecognized." : "";
     rows.push(row("Diamond", v.diamond, err, ""));
-    err = typeof v.cyber!=="number" || isNaN(v.cyber) ? "Cyber rating is missing." : v.cyber<cfg.minCyber ? "Cyber rating "+v.cyber+" is below the minimum "+cfg.minCyber+"." : "";
+    err = typeof v.cyber!=="number" || !isFinite(v.cyber) ? "Cyber rating is missing or not a number." : v.cyber<0 || v.cyber>100 ? "Cyber rating "+v.cyber+" is outside the valid range of 0 to 100, so the record is not trusted." : v.cyber<cfg.minCyber ? "Cyber rating "+v.cyber+" is below the minimum "+cfg.minCyber+"." : "";
     rows.push(row("Cyber", v.cyber, err, ""));
     rows.push(row("Exostar", v.exostar||"Missing", v.exostar!=="Active"?"Exostar profile is "+(v.exostar||"missing")+".":"", ""));
-    var ageH = v.refreshed ? (now-new Date(v.refreshed))/3600000 : NaN;
-    rows.push(row("Data age", isNaN(ageH)?"Unknown":Math.round(ageH)+" h", isNaN(ageH)||ageH>cfg.staleHours?"Vendor data is older than "+cfg.staleHours+" hours.":"", ""));
+    var ageH = typeof v.refreshed==="string" && v.refreshed ? (now-new Date(v.refreshed))/3600000 : NaN;
+    var skewH = LIMITS.clockSkewMinutes/60;
+    err = isNaN(ageH) ? "Vendor refresh time is missing or is not a valid date." : ageH<-skewH ? "Vendor refresh time is in the future, so the record is not trusted." : ageH>cfg.staleHours ? "Vendor data is older than "+cfg.staleHours+" hours." : "";
+    rows.push(row("Data age", isNaN(ageH)?"Unknown":Math.round(ageH)+" h", err, ""));
     var reasons = rows.filter(function(x){return !x.ok;}).map(function(x){return x.reason;});
     return {id:v.id, name:v.name, eligible:reasons.length===0, reasons:reasons, rows:rows};
   }
@@ -375,9 +389,9 @@ var Core = (function(){
   }
 
   function buildForm(req, names, now){
-    return {title:"Request for Proposal (synthetic template)", date:localDate(now),
+    return {title:"Request for Proposal (synthetic template, simulated release)", date:localDate(now),
       part:req.part, description:req.desc, quantity:Number(req.qty), naics:String(req.naics).trim(), needDate:req.need,
-      estimatedValue:cents(req.value), primeContact:req.contact, terms:req.terms, sentTo:names};
+      estimatedValue:cents(req.value), primeContact:req.contact, terms:req.terms, recipients:names};
   }
 
   /* The only way to get a form. It trusts nothing from the page: the kill switch, the settings, every rule on current data,
@@ -395,7 +409,7 @@ var Core = (function(){
       record:{t:o.now.toISOString(), requester:o.req.requester, part:String(o.req.part).trim(), naics:String(o.req.naics).trim(), value:cents(o.req.value)}};
   }
 
-  return Object.freeze({DEFAULTS:DEFAULTS, VALID_NAICS:VALID_NAICS, REQUESTERS:REQUESTERS, seedVendors:seedVendors, seedRequisition:seedRequisition,
+  return Object.freeze({DEFAULTS:DEFAULTS, LIMITS:LIMITS, VALID_NAICS:VALID_NAICS, REQUESTERS:REQUESTERS, seedVendors:seedVendors, seedRequisition:seedRequisition,
     addDays:addDays, localDate:localDate, usd:usd, validateSettings:validateSettings, validHistory:validHistory, splitMatches:splitMatches,
     checkRequisition:checkRequisition, checkVendor:checkVendor, evaluate:evaluate, fingerprint:fingerprint, release:release});
 })();
@@ -404,7 +418,7 @@ var Core = (function(){
 <script id="app">
 var App = (function(Core){
   "use strict";
-  var STORE = "rfpguard_v2", LOG_MAX = 500;
+  var STORE = "rfpguard_v3", LOG_MAX = 500;
   var FIELDS = ["part","qty","naics","need","value","contact","requester","desc","terms"];
   var SETTINGS = {threshold:["s_thr","Value threshold"], minCyber:["s_cyber","Minimum cyber rating"], minVendors:["s_min","Minimum eligible vendors"],
     minLeadDays:["s_lead","Minimum days until need date"], staleHours:["s_stale","Data stale after hours"],
@@ -495,7 +509,7 @@ var App = (function(Core){
     if(!s){venMsg("Tick at least one vendor that is not already red first.");return;}
     s.diamond="Red"; renderVendors();
     venMsg("Simulated overnight change: "+s.name+" is now Red.");
-    if($("scsim")) $("scsim").textContent=" "+s.name+" is now Red. Press Release RFP.";
+    if($("scsim")) $("scsim").textContent=" "+s.name+" is now Red. Press Release RFP (simulated).";
   }
   function resetVendors(){vendors=Core.seedVendors(new Date());renderVendors();venMsg("Vendor data reset.");}
 
@@ -512,7 +526,7 @@ var App = (function(Core){
     $("relbtn").disabled=!lastPass;
     var r=readReq(), h;
     if(!Core.validHistory(history)){
-      $("histnote").textContent="The saved release history is damaged, so every release is blocked. Press Start over on tab 1 to clear it.";
+      $("histnote").textContent="The saved release history is damaged, so every release is blocked. Press Reset demo on tab 1 to clear it.";
       $("histtable").innerHTML=""; return;
     }
     $("histnote").textContent="Orders by the same requester for the same part number or the same NAICS category in the last "+cfg.splitDays+" days are added together. The total must stay below "+Core.usd(cfg.splitLimit)+".";
@@ -573,11 +587,11 @@ var App = (function(Core){
     lastPass=null; $("formout").innerHTML=""; $("relnote").textContent="";
     if(!out.released){
       var msg, what, rules;
-      if(out.blockedBy==="kill switch"){msg="Releases are switched off. Nothing was sent."; what="Kill switch is on."; rules=["Kill switch"];}
+      if(out.blockedBy==="kill switch"){msg="Releases are switched off. Nothing was released."; what="Kill switch is on."; rules=["Kill switch"];}
       else if(out.blockedBy==="checks"){
-        msg=hadPass?"The re check at release time failed, so nothing was sent. Data changed since your last check.":"The checks at release time failed, so nothing was sent.";
+        msg=hadPass?"The re check at release time failed, so nothing was released. Data changed since your last check.":"The checks at release time failed, so nothing was released.";
         what="Checks at release failed. "+why(out.result); rules=failedRules(out.result);
-      } else {msg=out.reasons.join(" ")+" Nothing was sent."; what=out.reasons.join(" "); rules=[out.blockedBy==="settings"?"Settings":"No passing Check"];}
+      } else {msg=out.reasons.join(" ")+" Nothing was released."; what=out.reasons.join(" "); rules=[out.blockedBy==="settings"?"Settings":"No passing Check"];}
       var b="<div class='banner bad' tabindex='-1' id='relban'>"+esc(msg)+"</div>";
       if(out.blockedBy==="checks") renderResult(out.result,b); else $("result").innerHTML=b;
       pushLog("release","blocked",about(q)+what,rules);
@@ -585,14 +599,14 @@ var App = (function(Core){
     }
     history=[out.record].concat(history);
     var f=out.form;
-    pushLog("release","released",about(q)+"Sent to "+f.sentTo.length+" vendors: "+f.sentTo.join(", ")+".");
+    pushLog("release","released",about(q)+"Simulated release for "+f.recipients.length+" vendors: "+f.recipients.join(", ")+". Nothing was transmitted.");
     renderResult(out.result);
-    var rows = [["Date",f.date],["Part number",f.part],["Description",f.description],["Quantity",f.quantity],["NAICS code",f.naics],["Need date",f.needDate],["Estimated value",Core.usd(f.estimatedValue)],["Prime contact",f.primeContact],["Terms package",f.terms],["Sent to",f.sentTo.join(", ")]];
-    $("formout").innerHTML = "<div class='card'><div class='banner ok' tabindex='-1' id='relban'>Released. Form prepared and logged.</div><div class='form'><h3>"+esc(f.title)+"</h3><table>"
+    var rows = [["Date",f.date],["Part number",f.part],["Description",f.description],["Quantity",f.quantity],["NAICS code",f.naics],["Need date",f.needDate],["Estimated value",Core.usd(f.estimatedValue)],["Prime contact",f.primeContact],["Terms package",f.terms],["Vendors that would receive it (simulated)",f.recipients.join(", ")]];
+    $("formout").innerHTML = "<div class='card'><div class='banner ok' tabindex='-1' id='relban'>Release simulated. The form is prepared and logged. Nothing was transmitted to any vendor.</div><div class='form'><h3>"+esc(f.title)+"</h3><table>"
       +rows.map(function(r){return "<tr><td style='width:34%'><b>"+r[0]+"</b></td><td>"+esc(r[1])+"</td></tr>";}).join("")+"</table></div>"
       +"<div class='row'><button class='btn sec' onclick='App.copyForm()'>Copy form as text</button><span id='copymsg' class='small'></span></div></div>";
     formText = rows.map(function(r){return r[0]+": "+r[1];}).join("\n");
-    renderRelease(); say("Released. Form prepared for "+f.sentTo.length+" vendors."); $("relban").focus();
+    renderRelease(); say("Release simulated. Form prepared for "+f.recipients.length+" vendors. Nothing was transmitted."); $("relban").focus();
   }
 
   /* Tries the older copy command first because it also works inside embedded viewers, then the clipboard service.
@@ -650,13 +664,13 @@ var App = (function(Core){
   /* Demo scenarios. They only fill inputs. Settings and the kill switch are never changed. */
   var GOOD=["V1","V2","V3"];
   var SCENARIOS=[
-    {n:"Clean case",ids:GOOD,x:"Press Check, then Release RFP. Expected: released to three vendors."},
-    {n:"Red vendor",ids:["V1","V2","V3","V4","V6"],x:"Press Check, then Release RFP. Expected: Delta (red) and Foxhill (no Exostar profile) are left out and the other three receive it."},
+    {n:"Clean case",ids:GOOD,x:"Press Check, then Release RFP (simulated). Expected: release simulated for three vendors."},
+    {n:"Red vendor",ids:["V1","V2","V3","V4","V6"],x:"Press Check, then Release RFP (simulated). Expected: Delta (red) and Foxhill (no Exostar profile) are left out and the form lists the other three."},
     {n:"Only two vendors",ids:["V1","V2","V4"],x:"Press Check. Expected: blocked, at least three vendors are required."},
     {n:"Over the limit",ids:GOOD,req:{value:"25000"},x:"Press Check. Expected: blocked, use the full procurement process."},
     {n:"Bad inputs",ids:GOOD,req:{naics:"12ab",terms:""},past:true,x:"Press Check. Expected: three separate errors."},
-    {n:"Special terms",ids:GOOD,req:{terms:"SPEC"},x:"Press Check. Expected: blocked and sent to a human buyer."},
-    {n:"Vendor turns red before release",ids:GOOD,sim:true,x:"Press Check (it passes), press Simulate here or on tab 2, then Release RFP. Expected: blocked by the re check."},
+    {n:"Special terms",ids:GOOD,req:{terms:"SPEC"},x:"Press Check. Expected: blocked and referred to a human buyer."},
+    {n:"Vendor turns red before release",ids:GOOD,sim:true,x:"Press Check (it passes), press Simulate here or on tab 2, then Release RFP (simulated). Expected: blocked by the re check."},
     {n:"Split order",ids:GOOD,req:{value:"9000"},hist:[[3,9000],[10,9000]],x:"Two earlier $9,000 orders are already in the release history. Press Check. Expected: blocked, the total would be $27,000."}
   ];
   function reset(ids, reqChange, what){
@@ -669,7 +683,12 @@ var App = (function(Core){
     pushLog("demo","changed",what+" Release history cleared for the demo.");
     renderVendors(); renderRelease(); renderSys();
   }
-  function startOver(){reset([],null,"Start over pressed.");say("Started over.");goto("req");}
+  /* Reset demo: everything a test can change goes back to the original state. The audit log is kept and records the reset. */
+  function startOver(){
+    load(); cfg=defaults(); killed=false; storageNote=""; save();
+    reset([],null,"Demo reset: default settings, vendor data, requisition, kill switch off.");
+    fillSettings(); renderSys(); say("Demo reset to its original state."); goto("req");
+  }
   function scenario(i){
     var s=SCENARIOS[i], now=new Date(), extra=Object.assign({},s.req);
     if(s.past) extra.need=Core.localDate(Core.addDays(now,-30));
@@ -699,7 +718,7 @@ var App = (function(Core){
     }
     function text(f){
       var o=f.out;
-      if(o.released) return "Released to "+o.form.sentTo.join(", ")+"."+(excludedText(o.result).length?" Left out. "+excludedText(o.result).join(" "):"");
+      if(o.released) return "Release simulated for "+o.form.recipients.join(", ")+"."+(excludedText(o.result).length?" Left out. "+excludedText(o.result).join(" "):"");
       return "Check "+(f.chk.canRelease?"passed":"blocked")+". Release blocked. "+(o.result&&!o.result.canRelease?why(o.result):o.reasons.join(" "));
     }
     function T(name,input,opts,test){return {name:name,input:input,run:function(){var f=flow(opts);return [test(f),text(f)];}};}
@@ -713,20 +732,30 @@ var App = (function(Core){
     function bad(o){return Core.validateSettings(Object.assign(defaults(),o));}
     var abc="Alder, Brightline, Cobalt";
     return [
-      {group:"The five cases from Part 7"},
-      T("1. Clean path from requisition to released form","Default requisition. "+abc+".",{},function(f){var m=f.out.form;
-        return f.out.released&&m.part==="HX-4410-B"&&m.quantity===40&&m.naics==="332722"&&m.needDate==="2026-12-22"&&m.estimatedValue===12000&&m.primeContact==="J. Rivera, Subcontracts"&&m.terms==="STD-A"&&m.date==="2026-12-01"&&m.sentTo.length===3;}),
-      T("2. Bad vendors are excluded with reasons, release still works","Default requisition. "+abc+", Delta, Foxhill.",{ids:["V1","V2","V3","V4","V6"]},function(f){
+      {group:"The five primary cases from Part 7"},
+      T("TC1. End to end: requisition to simulated release","Default requisition. "+abc+".",{},function(f){var m=f.out.form;
+        return f.out.released&&m.part==="HX-4410-B"&&m.quantity===40&&m.naics==="332722"&&m.needDate==="2026-12-22"&&m.estimatedValue===12000&&m.primeContact==="J. Rivera, Subcontracts"&&m.terms==="STD-A"&&m.date==="2026-12-01"&&m.recipients.length===3;}),
+      T("TC2a. Ineligible vendors are excluded with reasons, release still works","Default requisition. "+abc+", Delta, Foxhill.",{ids:["V1","V2","V3","V4","V6"]},function(f){
         var x=f.out.result.vendors.filter(function(v){return !v.eligible;});
-        return f.out.released&&f.out.form.sentTo.length===3&&x.length===2&&/Red/.test(x[0].reasons[0])&&/Exostar/.test(x[1].reasons[0]);}),
-      T("3. Too few eligible vendors blocks release","Default requisition. Alder, Brightline, Delta.",{ids:["V1","V2","V4"]},function(f){return !f.chk.canRelease&&blockedBy(/Only 2 eligible vendors. At least 3/)(f);}),
-      T("4. Value limit routes to the full process","Value 25000. "+abc+".",{req:{value:"25000"}},blockedBy(/\$25,000 is not below the \$25,000 threshold. Use the full procurement process/)),
-      T("5. Bad inputs each get their own error and nothing is released","NAICS 12ab, need date November 1, 2026, terms not selected. "+abc+".",{req:{naics:"12ab",need:"2026-11-01",terms:""}},function(f){return !f.out.released&&f.out.reasons.length===3;}),
-      T("5, second part. Special terms are refused and sent to a human buyer","Terms SPEC. "+abc+".",{req:{terms:"SPEC"}},function(f){return f.out.reasons.length===1&&blockedBy(/human buyer/)(f);}),
-      {group:"Extra cases from Part 7"},
-      T("A vendor that turns red between check and release","Default requisition. "+abc+". Alder turns Red after the Check.",{between:function(vs){vs[0].diamond="Red";}},function(f){return f.chk.canRelease&&blockedBy(/Only 2 eligible/)(f);}),
+        return f.out.released&&f.out.form.recipients.length===3&&x.length===2&&/Red/.test(x[0].reasons[0])&&/Exostar/.test(x[1].reasons[0]);}),
+      T("TC2b. Too few eligible vendors blocks release","Default requisition. Alder, Brightline, Delta.",{ids:["V1","V2","V4"]},function(f){return !f.chk.canRelease&&blockedBy(/Only 2 eligible vendors. At least 3/)(f);}),
+      T("TC3a. The value limit routes to the full process","Value 25000. "+abc+".",{req:{value:"25000"}},blockedBy(/\$25,000 is not below the \$25,000 threshold. Use the full procurement process/)),
+      T("TC3b. Bad inputs each get their own error and nothing is released","NAICS 12ab, need date November 1, 2026, terms not selected. "+abc+".",{req:{naics:"12ab",need:"2026-11-01",terms:""}},function(f){return !f.out.released&&f.out.reasons.length===3;}),
+      T("TC3c. Special terms are refused and referred to a human buyer","Terms SPEC. "+abc+".",{req:{terms:"SPEC"}},function(f){return f.out.reasons.length===1&&blockedBy(/human buyer/)(f);}),
+      T("TC4. A vendor that turns red between Check and Release is caught","Default requisition. "+abc+". Alder turns Red after the Check.",{between:function(vs){vs[0].diamond="Red";}},function(f){return f.chk.canRelease&&blockedBy(/Only 2 eligible/)(f);}),
+      {name:"TC5. Order splitting: two $9,000 releases succeed and the third is blocked","input":"Value 9000, "+abc+", three Check and Release rounds by the same requester for the same part.",run:function(){
+        var q=R({value:"9000"}), vs=V(GOOD), h=[], o=[], i, chk, fp, out;
+        for(i=0;i<3;i++){
+          chk=Core.evaluate(q,vs,c,now,h); fp=chk.canRelease?Core.fingerprint(q,vs,c):null;
+          out=Core.release({req:q,vendors:vs,cfg:c,now:new Date(now.getTime()+i*60000),killed:false,history:h,checked:fp});
+          if(out.released) h=[out.record].concat(h); o.push({chk:chk,out:out});
+        }
+        var third=o[2], msg=third.chk.reqErrors.join(" ");
+        return [o[0].out.released&&o[1].out.released&&!third.chk.canRelease&&!third.out.released&&/\$27,000/.test(msg)&&/not proof of intent/.test(msg),
+          "Round 1 "+(o[0].out.released?"released":"blocked")+". Round 2 "+(o[1].out.released?"released":"blocked")+". Round 3 Check "+(third.chk.canRelease?"passed":"blocked")+". "+msg];}},
+      {group:"Supplemental cases"},
       T("The kill switch blocks release even when every check passes","Default requisition. "+abc+". Kill switch on.",{killed:true},function(f){return f.chk.canRelease&&f.out.blockedBy==="kill switch"&&!f.out.released;}),
-      T("Several small orders that together reach the limit are blocked","Value 9000, after two $9,000 orders by the same requester for the same part. "+abc+".",{req:{value:"9000"},history:[ago(3),ago(10)]},blockedBy(/order splitting.*\$27,000/)),
+      T("Earlier orders already in the history block a new order that reaches the limit","Value 9000, after two $9,000 orders by the same requester for the same part. "+abc+".",{req:{value:"9000"},history:[ago(3),ago(10)]},blockedBy(/order splitting.*\$27,000/)),
       {group:"Order splitting rule"},
       B("Combined total just below and exactly at the limit","One $9,000 order earlier. Now 15999.99, then 16000.",ruleOk({value:"15999.99"},"Order splitting",[ago(3)]),ruleOk({value:"16000"},"Order splitting",[ago(3)])),
       B("The 30 day window rolls","Value 16000, with one $9,000 order 31 days ago, then exactly 30 days ago.",ruleOk({value:"16000"},"Order splitting",[ago(31)]),ruleOk({value:"16000"},"Order splitting",[ago(30)])),
@@ -753,7 +782,39 @@ var App = (function(Core){
       T("A missing kill switch value counts as on","Kill switch value missing.",{killed:undefined},function(f){return f.out.blockedBy==="kill switch";}),
       {name:"Settings validation refuses unsafe values",input:"Minimum vendors 2 and 3.5, cyber 101, 0 threshold, blank cyber, splitting window 29, splitting limit 30000.",run:function(){
         var e=[{minVendors:2},{minVendors:3.5},{minCyber:101},{threshold:0},{minCyber:NaN},{splitDays:29},{splitLimit:30000}].map(bad), n=e.filter(function(x){return x.length>0;}).length;
-        return [n===7&&bad({}).length===0, n+" of 7 refused. The defaults are accepted."];}}
+        return [n===7&&bad({}).length===0, n+" of 7 refused. The defaults are accepted."];}},
+      {group:"Regression checks for the version 3 fixes"},
+      {name:"A value threshold above $25,000 is refused",input:"Threshold 25001, 30000 and 1,000,000, then 25000 and 20000.",run:function(){
+        var r=[25001,30000,1e6].map(function(t){return bad({threshold:t}).length>0;}), a=[25000,20000].map(function(t){return bad({threshold:t,splitLimit:t}).length===0;});
+        return [r.every(Boolean)&&a.every(Boolean),r.filter(Boolean).length+" of 3 refused. "+a.filter(Boolean).length+" of 2 accepted."];}},
+      T("Release refuses a threshold raised above $25,000 even if the Check passed","Threshold 100000 and value 30000, forced past the settings screen. "+abc+".",{req:{value:"30000"},cfg:Object.assign(defaults(),{threshold:100000})},function(f){return f.chk.canRelease&&f.out.blockedBy==="settings"&&!f.out.released;}),
+      {name:"The cyber cutoff cannot be set low enough to switch the safeguard off",input:"Minimum cyber 0, 59, -5 and 100.5, then 60 and 100.",run:function(){
+        var r=[0,59,-5,100.5].map(function(t){return bad({minCyber:t}).length>0;}), a=[60,100].map(function(t){return bad({minCyber:t}).length===0;});
+        return [r.every(Boolean)&&a.every(Boolean),r.filter(Boolean).length+" of 4 refused. "+a.filter(Boolean).length+" of 2 accepted."];}},
+      T("Release refuses a cutoff of 0 so a weak vendor cannot pass","Minimum cyber forced to 0. Alder, Brightline, Evergreen (cyber 55).",{ids:["V1","V2","V5"],cfg:Object.assign(defaults(),{minCyber:0})},function(f){return f.out.blockedBy==="settings"&&!f.out.released;}),
+      {name:"Data age and vendor count limits cannot be stretched",input:"Stale after 25, 100 and 0 hours. Minimum vendors 21, 0 and 2.",run:function(){
+        var r=[{staleHours:25},{staleHours:100},{staleHours:0},{minVendors:21},{minVendors:0},{minVendors:2}].map(function(o){return bad(o).length>0;});
+        return [r.every(Boolean)&&bad({staleHours:24,minVendors:20}).length===0,r.filter(Boolean).length+" of 6 refused. 24 hours and 20 vendors are accepted."];}},
+      {name:"Default settings and the seed data are valid (the state Reset demo returns to)",input:"Defaults and seed vendors.",run:function(){
+        var n=V(["V1","V2","V3","V4","V5","V6","V7"]).map(function(v){return Core.checkVendor(v,defaults(),now).eligible;}).filter(Boolean).length;
+        return [bad({}).length===0&&n===3,"Defaults pass validation. "+n+" of 7 seed vendors are eligible (expected 3)."];}},
+      B("A value just over the limit is also blocked","24999.99, then 25000.01.",ruleOk({value:"24999.99"},"Estimated value"),ruleOk({value:"25000.01"},"Estimated value")),
+      B("A vendor refresh time in the future is not trusted","1 hour old, then 2 hours in the future.",venRow(hoursOld(1)),venRow(hoursOld(-2))),
+      B("A few minutes of clock difference is tolerated","2 minutes in the future, then 10 minutes in the future.",venRow({refreshed:new Date(now.getTime()+120000).toISOString()}),venRow({refreshed:new Date(now.getTime()+600000).toISOString()})),
+      B("An invalid refresh time is refused","A real timestamp, then the text not a date.",venRow(hoursOld(1)),venRow({refreshed:"not a date"})),
+      B("A missing refresh time is refused","A real timestamp, then none.",venRow(hoursOld(1)),venRow({refreshed:undefined})),
+      B("A refresh time that is not text is refused","A real timestamp, then the number 0.",venRow(hoursOld(1)),venRow({refreshed:0})),
+      B("A cyber rating above 100 is not trusted","88, then 101.",venRow({cyber:88}),venRow({cyber:101})),
+      B("A negative cyber rating is not trusted","88, then -1.",venRow({cyber:88}),venRow({cyber:-1})),
+      B("A cyber rating given as text is refused","88, then the text 88.",venRow({cyber:88}),venRow({cyber:"88"})),
+      B("A cyber rating that is not a number is refused","88, then not a number.",venRow({cyber:88}),venRow({cyber:NaN})),
+      B("A release dated in the future still counts toward splitting","Value 16000. No earlier order, then a $9,000 order dated tomorrow.",ruleOk({value:"16000"},"Order splitting",[]),ruleOk({value:"16000"},"Order splitting",[ago(-1)])),
+      {name:"Another requester's release is mentioned but not added in",input:"Value 16000 by D. Patel, after a $9,000 order by K. Morgan for the same part.",run:function(){
+        var x=ruleOk({value:"16000",requester:"D. Patel"},"Order splitting",[ago(3)]);
+        return [x.ok===true&&/another requester/.test(x.reason),x.reason];}},
+      {name:"The splitting message is a flag for review, not an accusation",input:"Value 16000 after a $9,000 order by the same requester for the same part.",run:function(){
+        var x=ruleOk({value:"16000"},"Order splitting",[ago(3)]);
+        return [x.ok===false&&/not proof of intent/.test(x.reason),x.reason];}}
     ];
   }
   function runTests(){
